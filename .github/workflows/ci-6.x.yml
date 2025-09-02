@@ -1,20 +1,11 @@
 name: auditor-bundle 6.x CI
 
-on:
-  schedule:
-    - cron: 0 0 * * *
-  pull_request:
-    branches:
-      - master
-  push:
-    branches:
-      - master
-
+on: push
 jobs:
 
   code_style_composer_checks:
     name: Runs PHP-CS-Fixer to check for CS issues, and validates composer.json
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     steps:
       - name: Checkout
@@ -27,7 +18,8 @@ jobs:
           extensions: composer:v2
 
       - name: Install PHP-CS-Fixer
-        run: composer install --no-progress --ansi --working-dir=tools/php-cs-fixer
+        run: composer install --no-progress --ansi 
+          --working-dir=tools/php-cs-fixer
 
       - name: Run PHP-CS-Fixer
         run: composer cs-check
@@ -37,8 +29,8 @@ jobs:
 
   tests_sf:
     name: Tests PHP ${{ matrix.php }}, Symfony ${{ matrix.symfony }}
-    runs-on: ubuntu-latest
-    needs: [ code_style_composer_checks ]
+    runs-on: puzl-ubuntu-latest
+    needs: [code_style_composer_checks]
 
     strategy:
       matrix:
@@ -81,15 +73,18 @@ jobs:
 
       - name: Update project dependencies (5.*)
         if: matrix.symfony == '5.*'
-        run: SYMFONY_REQUIRE="^5.4" composer update --no-progress --ansi --prefer-stable
+        run: SYMFONY_REQUIRE="^5.4" composer update --no-progress --ansi 
+          --prefer-stable
 
       - name: Update project dependencies (6.*)
         if: matrix.symfony == '6.*'
-        run: SYMFONY_REQUIRE="^6.0" composer update --no-progress --ansi --prefer-stable
+        run: SYMFONY_REQUIRE="^6.0" composer update --no-progress --ansi 
+          --prefer-stable
 
       - name: Update project dependencies (7.*)
         if: matrix.symfony == '7.*'
-        run: SYMFONY_REQUIRE="^7.0" composer update --no-progress --ansi --prefer-stable
+        run: SYMFONY_REQUIRE="^7.0" composer update --no-progress --ansi 
+          --prefer-stable
 
       - name: Install auditor from source
         run: composer reinstall damienharper/auditor --prefer-install=source
@@ -114,7 +109,7 @@ jobs:
 
   upload_coverage:
     name: "Upload coverage to Codecov"
-    runs-on: "ubuntu-latest"
+    runs-on: "puzl-ubuntu-latest"
     needs:
       - tests_sf
 
